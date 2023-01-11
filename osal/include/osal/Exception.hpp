@@ -36,7 +36,7 @@ CCEC_OSAL_BEGIN_NAMESPACE
 class OSException : public std::exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Base Exception..";
 	}
@@ -47,7 +47,7 @@ private:
 class OperationNotSupportedException : public OSException
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Operation Not Supported..";
 	}
@@ -57,7 +57,7 @@ public:
 class InvalidStateException : public OSException
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Invalid State Exception..";
 	}

@@ -60,18 +60,18 @@ public:
 	DriverImpl(void);
 	virtual ~DriverImpl();
 
-	virtual void  open(void) throw(InvalidStateException, IOException);
-	virtual void  close(void) throw(InvalidStateException, IOException);
-	virtual void  read(CECFrame &frame)  throw(InvalidStateException, IOException);
-	virtual void  write(const CECFrame &frame) throw(InvalidStateException, IOException, CECNoAckException);
-	virtual void  writeAsync(const CECFrame &frame) throw(InvalidStateException, IOException, CECNoAckException);
+	virtual void  open(void) noexcept(false);
+	virtual void  close(void) noexcept(false);
+	virtual void  read(CECFrame &frame) noexcept(false);
+	virtual void  write(const CECFrame &frame) noexcept(false);
+	virtual void  writeAsync(const CECFrame &frame) noexcept(false);
 	virtual void  removeLogicalAddress(const LogicalAddress &source);
 	virtual bool  addLogicalAddress   (const LogicalAddress &source);
 	virtual int   getLogicalAddress(int devType);
 	virtual void  getPhysicalAddress(unsigned int *physicalAddress);
 //	virtual const std::list<LogicalAddress> & getLogicalAddresses(void);
 	virtual bool isValidLogicalAddress(const LogicalAddress &source) const;
-	virtual void poll(const LogicalAddress &from, const LogicalAddress &to) throw(InvalidStateException, IOException, CECNoAckException);
+	virtual void poll(const LogicalAddress &from, const LogicalAddress &to) noexcept(false);
 
 private:
 	IncomingQueue & getIncomingQueue(int nativeHandle);
