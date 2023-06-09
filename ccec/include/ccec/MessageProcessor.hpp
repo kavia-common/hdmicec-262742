@@ -96,6 +96,8 @@ public:
 	virtual void process (const ReportAudioStatus  &msg, const Header &header)                       {header.print();msg.print();}
 	virtual void process (const GiveFeatures &msg, const Header &header)            {header.print();msg.print();}
 	virtual void process (const ReportFeatures &msg, const Header &header)            {header.print();msg.print();}
+	virtual void process (const RequestCurrentLatency &msg, const Header &header)			 {header.print();msg.print();}
+	virtual void process (const ReportCurrentLatency &msg, const Header &header)               	 {header.print();msg.print();}
 	virtual ~MessageProcessor(void) {}
 
 private:

@@ -253,6 +253,12 @@ const char *GetOpName(Op_t op)
         case REPORT_FEATURES:
                 name = "Report Features";
                 break;
+	case REQUEST_CURRENT_LATENCY:
+		name = "Request Current Latency";
+		break;
+	case REPORT_CURRENT_LATENCY:
+		name = "Report Current Latency";
+		break;
 	default:
 		name = "Unrecognized Message";
 		break;

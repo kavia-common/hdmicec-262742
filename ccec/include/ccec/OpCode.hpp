@@ -119,6 +119,8 @@ enum
 
 	GIVE_FEATURES                   = 0xA5,
 	REPORT_FEATURES                 = 0xA6,
+	REQUEST_CURRENT_LATENCY		= 0xA7,
+	REPORT_CURRENT_LATENCY		= 0xA8,
 	UNKNOWN                         = 0xFFFF
 };
 

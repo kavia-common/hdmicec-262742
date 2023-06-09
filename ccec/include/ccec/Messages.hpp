@@ -834,6 +834,75 @@ class ReportFeatures : public DataBlock
         std::vector<RcProfile> rcProfile;
 	std::vector<DeviceFeatures> deviceFeatures;
 };
+class RequestCurrentLatency : public DataBlock
+{
+
+  public:
+    Op_t opCode(void) const {return REQUEST_CURRENT_LATENCY;}
+        RequestCurrentLatency(const PhysicalAddress &physicaladdress = {0xf,0xf,0xf,0xf} ): physicaladdress(physicaladdress) {}
+         /* called by the messaged_decoder */
+        RequestCurrentLatency(const CECFrame &frame, int startPos = 0):physicaladdress(frame, startPos)
+        {
+           if (frame.length() == 0 )
+           {
+              physicaladdress= PhysicalAddress((uint8_t) 0xf,(uint8_t) 0xf,(uint8_t)0xf,(uint8_t)0xf);
+           }
+        }
+        CECFrame &serialize(CECFrame &frame) const {
+          if ( (physicaladdress.getByteValue(3) == 0xF) && (physicaladdress.getByteValue(2) == 0xF) && (physicaladdress.getByteValue(1) == 0xF) &&  (physicaladdress.getByteValue(0) == 0xF)) {
+            return frame;
+          }
+	  else {
+            return physicaladdress.serialize(frame);
+          }
+      }
+      void print(void) const {
+        CCEC_LOG( LOG_DEBUG,"RequestCurrentLatency : %s\n",physicaladdress.toString().c_str());
+      }
+  PhysicalAddress physicaladdress;
+};
+class ReportCurrentLatency : public DataBlock
+{
+
+  public:
+    Op_t opCode(void) const {return REPORT_CURRENT_LATENCY;}
+        ReportCurrentLatency(const PhysicalAddress &physicaladdress, uint8_t videoLatency, uint8_t latencyFlags, uint8_t audioOutputDelay = 0) : physicaladdress(physicaladdress) {
+
+	    latencyInfo.push_back(LatencyInfo(videoLatency));
+	    latencyInfo.push_back(LatencyInfo(latencyFlags));
+
+	    /* Audio Output Delay is expected only if Latency Flags is equal to 3*/
+            if(((latencyFlags) & 0x3) == 0x3){
+                CCEC_LOG( LOG_DEBUG, "Audio Output compensated \n Audio Ouput Delay is %d ms\n", audioOutputDelay);
+		latencyInfo.push_back(LatencyInfo(audioOutputDelay));
+            }
+	}
+         /* called by the messaged_decoder */
+        ReportCurrentLatency(const CECFrame &frame, int startPos = 0) :physicaladdress(frame, startPos) {
+            uint8_t frame_len = frame.length();
+            frame_len = frame_len > 5 ? 5 : frame_len ;
+            latencyInfo.push_back(LatencyInfo(frame,startPos + 2, frame_len - 2));
+        }
+
+
+        CECFrame &serialize(CECFrame &frame) const {
+	    physicaladdress.serialize(frame);
+            for (uint8_t i=0; i < latencyInfo.size() ; i++) {
+	        latencyInfo[i].serialize(frame);
+            }
+
+	    return frame;
+        }
+
+     void print(void) const {
+        CCEC_LOG( LOG_DEBUG,"Physical address: %s \n LatencyInfo : \n",physicaladdress.toString().c_str());
+        for(uint8_t i = 0 ; i < latencyInfo.size() ; i++) {
+            CCEC_LOG( LOG_DEBUG,"Video Latency : %d, Latency Flags : %d, Audio output Delay : %d\n", latencyInfo[i].getVideoLatency(), latencyInfo[i].getLatencyFlags(), latencyInfo[i].getAudioOutputDelay() );
+        }
+     }
+  PhysicalAddress physicaladdress;
+  std::vector<LatencyInfo> latencyInfo;
+};
 #endif
 
 

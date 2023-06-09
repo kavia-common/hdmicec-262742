@@ -1306,6 +1306,37 @@ public:
 protected:
         size_t getMaxLen() const {return MAX_LEN;}
 };
+class LatencyInfo : public CECBytes
+{
+public:
+    enum {
+        MAX_LEN = 3,
+    };
+    LatencyInfo(uint8_t info) : CECBytes((uint8_t)info) { };
+
+
+    LatencyInfo ( const CECFrame &frame, size_t startPos, size_t len) : CECBytes (frame, startPos, len) {};
+
+    uint8_t getVideoLatency(void) const {
+        return str[0];
+    }
+
+    uint8_t getLatencyFlags(void) const {
+            return str[1];
+    }
+
+    int getAudioOutputDelay(void) const {
+            int audio_output_delay = 0xFF;
+            if((str[1] == 0x3) & (str.size() == 3)) {
+                audio_output_delay = str[2];
+            }
+             return audio_output_delay;
+    }
+
+
+protected:
+        size_t getMaxLen() const {return MAX_LEN;}
+};
 
 CCEC_END_NAMESPACE
 

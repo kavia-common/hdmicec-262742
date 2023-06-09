@@ -174,6 +174,12 @@ void MessageDecoder::decode(const CECFrame &in_)
         case REPORT_FEATURES :
              processor.process(ReportFeatures(in), header);
              break;
+	case REQUEST_CURRENT_LATENCY :
+             processor.process(RequestCurrentLatency(in), header);
+             break;
+	case REPORT_CURRENT_LATENCY :
+             processor.process(ReportCurrentLatency(in), header);
+             break;
 	default:
         CCEC_LOG( LOG_DEBUG, "Unhandled Message Received \n");
         OpCode(in_, OPCODE_OFFSET).print();
