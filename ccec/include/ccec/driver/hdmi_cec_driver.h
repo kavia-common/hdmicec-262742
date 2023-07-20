@@ -18,13 +18,32 @@
 */
 
 
+/**
+ * @addtogroup HPK HPK
+ * @{
+ * @par The Hardware Porting Kit
+ * HPK is the next evolution of the well-defined Hardware Abstraction Layer
+ * (HAL), but augmented with more comprehensive documentation and test suites
+ * that OEM or SOC vendors can use to self-certify their ports before taking
+ * them to RDKM for validation or to an operator for final integration and
+ * deployment. The Hardware Porting Kit effectively enables an OEM and/or SOC
+ * vendor to self-certify their own Video Accelerator devices, with minimal RDKM
+ * assistance.
+ *
+ */
 
 /**
-* @defgroup hdmicec
-* @{
-* @defgroup ccec
-* @{
-**/
+ * @defgroup HDMI_CEC_HAL HDMI CEC HAL
+ * @{
+ * @par Application API Specification
+ * HDMI CEC HAL provides a set of APIs to communicate CEC messages with other
+ * CEC devices HDMI CEC HAL is to retrieve discovered logical and physical
+ * address of host device and to transmit and receive messages to and from the
+ * connected with HDMI cable. The purpose of the HAL is to retrieve discovered
+ * logical and physical address of the host device and to transmit and receive
+ * messages with the remote device synchronously / asynchronously.
+ *
+ */
 
 
 #ifndef HDMI_CEC_DRIVER_H_
@@ -32,183 +51,231 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*
- * Error Codes.
+
+/**
+ * Error Codes
  */
-enum {
-	HDMI_CEC_IO_SUCCESS = 0,
-    HDMI_CEC_IO_SENT_AND_ACKD = 1, 
-    HDMI_CEC_IO_SENT_BUT_NOT_ACKD,
-    HDMI_CEC_IO_SENT_FAILED,
-    HDMI_CEC_IO_INVALID_STATE,
-    HDMI_CEC_IO_INVALID_ARGUMENT,
-    HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE,
-    HDMI_CEC_IO_GENERAL_ERROR,
+enum HDMI_CEC_IO_ERROR
+{
+    HDMI_CEC_IO_SUCCESS = 0,                ///< Input output operation is successful
+    HDMI_CEC_IO_SENT_AND_ACKD = 1,          ///< Send and acknowledgement received
+    HDMI_CEC_IO_SENT_BUT_NOT_ACKD,          ///< Sent but acknowledgement not received
+    HDMI_CEC_IO_SENT_FAILED,                ///< Operation failed
+    HDMI_CEC_IO_INVALID_STATE,              ///< Module is not intialised
+    HDMI_CEC_IO_INVALID_ARGUMENT,           ///< Invalid argument is passed to the module
+    HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE, ///< Logical address is not available
+    HDMI_CEC_IO_GENERAL_ERROR,              ///< Operation general error //@todo need to remove it in the next phase. Need to replace with proper error codes.
+    HDMI_CEC_IO_MAX                         ///< Out of range - required to be the 
+                                            ///< last item of the enum
 };
 
-/*
- * CEC Driver should call this function whenever this is a complete CEC packet received.
- * Upon each callback, only 1 complete CEC packet should be contained in the buffer. 
+/**
+ * @brief This function will be triggered when a complete CEC packet is received.
+ *
+ * Upon each callback, only 1 complete packet should be contained in the buffer.
+ *
+ * @param[in] handle       - The handle used by application to uniquely identify the HAL instance. Non zero value
+ * @param[in] callbackData - Callback data for the receive callback
+ * @param[in] buf          - Buffer passed in receive callback
+ * @param[in] len          - Length of buffer passed in receive callback
  */
-
 typedef void (*HdmiCecRxCallback_t)(int handle, void *callbackData, unsigned char *buf, int len);
 
-/*
- * CEC Driver should call this function to report the staus of the latest transmit.
- */
-
-typedef void (*HdmiCecTxCallback_t)(int handle, void *callbackData, int result);
 /**
- * @brief opens an instance of CEC driver.  
- * This function should be call once before the functions in this API can be used.
+ * @brief This function will be triggered to report the status of the latest transmit message
  *
- * @param [in]  :  None.
- * @param [out] :  handle used by application to uniquely identify the driver instance. 
+ * @param[in] handle       - The handle used by application to uniquely identify the HAL instance. Non zero value
+ * @param[in] callbackData - Callback data for the transmit callback
+ * @param[in] result       - Async transmit result from the platform implementation
+ */
+typedef void (*HdmiCecTxCallback_t)(int handle, void *callbackData, int result);
+
+/**
+ * @brief Initializes the HDMI CEC HAL.
  *
- * @return Error Code:  If error code is returned, the open is failed.
+ * This function is required to be called before the other APIs in this module.@n
+ * Subsequent calls to this API will return HDMI_CEC_IO_SUCCESS.
+ *
+ * @param [out] handle                    - The handle used by application to uniquely 
+ *                                          identify the HAL instance
+ *
+ * @return HDMI_CEC_IO_ERROR              - Status
+ * @retval HDMI_CEC_IO_SUCCESS                    - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE              - Function is already open. 
+ *                                                  This error code will deprecated in the next phase.
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT           - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR              - Underlying undefined platform error
+ * @retval HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE - Logical address is not available for source devices. 
+ * 
+ * @note For sink devices logical address discovery will not happen in HdmiCecOpen()
+ * 
+ * @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_ALREADY_OPEN. Will do it in the next phase
+ * @warning This API is NOT thread safe.
+ *
+ * @see HdmiCecClose()
+ *
+ * @todo: Change the return type to HDMI_CEC_IO_ERROR instead of int
  */
 int HdmiCecOpen(int *handle);
 
 /**
- * @brief close an instance of CEC driver.  
- * This function should close the currently opened driver instance.
+ * @brief Closes an instance of HDMI CEC HAL.
  *
- * @param [in]  :  handle returned from the HdmiCecOpen() function.
- * @param [out] :  None 
+ * This function will uninitialize the module.@n
+ * Close will clear up registered logical addresses.@n
+ * Subsequent calls to this API will return HDMI_CEC_IO_SUCCESS.
  *
- * @return Error Code:  If error code is returned, the open is failed.
+ * @param[in] handle - The handle returned from the HdmiCecOpen() function. Non zero value
+ *
+ * @return HDMI_CEC_IO_ERROR            - Status
+ * @retval HDMI_CEC_IO_SUCCESS          - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE    - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR    - Underlying undefined platform error
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ *
+ * @see HdmiCecOpen()
+ *
  */
 int HdmiCecClose(int handle);
 
 /**
- * @brief This API is **DEPRECATED** due to possible race conditions competing
- * for a logical address.
+ * @brief Adds one Logical Addresses to be used by host device.
  *
- * Set the Logical Addresses claimed by host device.
- * This function sets multiple logical addresses used by the host.  The host
- * has claimed these logical address through the Discovery process.  Once 
- * set, the host shall receive all CEC packets destined to these addresses.
+ * This function will block until the intended logical address is secured by the module.@n
+ * HAL will forward all received messages with destination being the acquired logical address.@n
+ * HAL should ACK all POLL messages destined to this logical address.@n
+ * This API is only applicable for sink devices. Supported logical address value must be 0x0.@n
+ * Invoking this API in source device must return HDMI_CEC_IO_INVALID_ARGUMENT@n@n
  *
- * Once the driver is opened, the host shall receive all broadcast messages 
- * regardless the Logical addresses.
+ * In HAL implementation, this API would trigger HAL sending a POLL CEC packet to the CEC Bus:@n
+ * Packet::HeaderBlock::Initiator   =  Requested LogicalAddress@n
+ * Packet::HeaderBlock::Destination =  Requested LogicalAddress@n
+ * Packet::DataBlock   			   =  Empty
+ *
+ * @param[in] handle                              - The handle returned from the HdmiCecOpen() 
+ *                                                    function. Non zero value
+ * @param[in] logicalAddresses                    - The logical address to be acquired
+ *
+ * @return HDMI_CEC_IO_ERROR                      - Status
+ * @retval HDMI_CEC_IO_SUCCESS                    - POLL message is sent successfully and not 
+ *                                                    ACK'd by any device on the bus
+ * @retval HDMI_CEC_IO_INVALID_STATE              - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT           - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR              - Underlying undefined platform error
+ * @retval HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE - POLL message is sent and 
+ *                                                     ACK'd by a device on the bus
+ * @retval HDMI_CEC_IO_SENT_FAILED                - POLL message send failed.
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @note This API is not required if the SOC is performing the logical address discovery.
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
  * 
- * when there is no logical address set, the host shall only receive broadcast
- * messages.
- *
- * @param [in]  :  handle returned from the HdmiCecOpen() function.
- * @param [in]  :  logicalAddresses set or replace addresses claimed by host.
- *                 A null value clears the current list. 
- * @param [in]  :  number of logical addresses.  If any logical address in the list
- *                 cannot be set, none of them should be set upon return. Success
- *                 return indicates that all addresses in the list are set.
- * @param [out] :  None 
- *
- * @return Error Code:  If error code is returned, the set is failed.
- */
-int HdmiCecSetLogicalAddress(int handle, int *logicalAddresses, int num);
-
-/**
- * @brief Get the Physical Address obtained by the driver.
- *
- * This function get the Physical address for the specified device type.
- *
- * @param [in]     :  handle returned from the HdmiCecOpen() function.
- * @param [out]    :  physical address acquired
- *
- * @return None.
- */
-void HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddress);
-/**
- * @brief Add one Logical Addresses to be used by host device.
- *
- * This function can block until the intended logical address is secured by
- * the driver.
- *
- * In driver implementation, this API would trigger driver sending a POLL
- * CEC packet to the CEC Bus,
- *
- * Packet::HeaderBlock::Initiator   =  Requested LogicalAddress.
- * Packet::HeaderBlock::Destination =  Requested LogicalAddress.
- * Packet::DataBlock   				=  Empty.
- *
- * The function shall return HDMI_CEC_IO_SUCCESS if the POLL message is sent
- * successfully and not ACK'd by any device on the bus. From this point on the
- * driver shall forward all received messages with destination being the acquired
- * logical address. Driver should ACK all POLL messsges destined to this logical
- * address.
- *
- * The function shall return HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE if the POLL
- * message is sent and ACK'd by a device on the bus.
- *
- * The function shall return relevant error code if the POLL message is not sent
- * successfully.
- *
- *
- * @param [in]  :  handle returned from the HdmiCecOpen() function.
- * @param [in]  :  logicalAddresses to be acquired.
- * @param [out] :  None
- *
- * @return Error Code: See above.
+ * @see HdmiCecRemoveLogicalAddress(), HdmiCecGetLogicalAddress()
+ * 
  */
 int HdmiCecAddLogicalAddress(int handle, int logicalAddresses);
 
 /**
- * @brief Clear the Logical Addresses claimed by host device.
+ * @brief Clears the Logical Addresses claimed by the host device.
  *
- * This function release the previously acquired logical address.  Once
- * released, driver should not ACK any POLL message destined to the
- * released address.
+ * This function releases the previously acquired logical address.@n
+ * Once released, the module must not ACK any POLL message destined to the
+ * released address.@n
+ * Subsequent calls to this API will return HDMI_CEC_IO_SUCCESS.
+ * This API is only applicable for sink devices. Invoking this API in source 
+ *  device must return HDMI_CEC_IO_INVALID_ARGUMENT@n@n
+ * 
+ * @todo if we try to remove it again. Should throw an error. It should return invalid argument. 
+ *       It will be done in next phase.
  *
- * @param [in]  :  handle returned from the HdmiCecOpen() function.
- * @param [in]  :  logicalAddresses to be released.
- * @param [out] :  None
+ * @param[in] handle                   - The handle returned from the HdmiCecOpen() function. Non zero value
+ * @param[in] logicalAddresses         - The logicalAddresses to be released
  *
- * @return Error Code:  see above.
+ * @return HDMI_CEC_IO_ERROR            - Status
+ * @retval HDMI_CEC_IO_SUCCESS          - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE    - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR    - Underlying undefined platform error
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @note This API is not required if the SOC is performing the logical address discovery.
+ * @see HdmiCecAddLogicalAddress(), HdmiCecGetLogicalAddress()
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecRemoveLogicalAddress(int handle, int logicalAddresses);
 
 /**
- * @brief Get the Logical Addresses claimed by host device.  
+ * @brief Gets the Logical Address obtained by the module.
  *
- * This function gets multiple logical addresses set by the host.  It also means
- * that the driver is actively pick up unicast messages destined to the set of
- * logical addresses returned.
+ * This function gets the logical address for the specified device type. @n
+ * For sink devices, if logical address is not added or removed, 
+ *    the logical address returned will be 0x0F.
+ * For source devices, logical address returned must be in between 0x00 and 0x0F, 
+ *     excluding both the values.
  *
- * @param [in]     :  handle returned from the HdmiCecOpen() function.
- * @param [out]    :  logicalAddresses list of addresses currently set. 
- * @param [in/out] :  size of the logicalAddress list.  Returned number is the total
- *                    number of addresses currently set. This can be larger than the
- *                    input value. An returned value 0 indicate that no address is set. 
+ * @param[in] handle                    - The handle returned from the HdmiCecOpen() function. Non zero value
+ * @param[in] devType                   - The device type (tuner, record, playback etc.)
+ * @param[out] logicalAddress           - The logical address acquired
  *
- * @return Error Code:  If error code is returned, the get is failed.
- */
-/*int HdmiCecGetLogicalAddress(int handle, int *logicalAddresses, int *num);*/
-
-/**
- * @brief Get the Logical Address obtained by the driver.
+ * @return HDMI_CEC_IO_ERROR            - Status
+ * @retval HDMI_CEC_IO_SUCCESS          - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE    - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR    - Underlying undefined platform error
  *
- * This function get the logical address for the specified device type.
- *
- * @param [in]     :  handle returned from the HdmiCecOpen() function.
- * @param [in]     :  device type (tuner, record, playback etc.).
- * @param [out]    :  logical address acquired
- *
- * @return Error Code:  If error code is returned, the get is failed.
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @note This API is not required if the SOC is performing the logical address discovery.
+ * @see HdmiCecAddLogicalAddress(), HdmiCecRemoveLogicalAddress()
+ * @todo: Unused variable devType. Need to remove.
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecGetLogicalAddress(int handle, int devType,  int *logicalAddress);
 
 /**
- * @brief Sets CEC packet Receive callback.  
+ * @brief Gets the Physical Address obtained by the module.
  *
- * This function sets a callback function to be invoked for each packet arrival.   
- * The packet contained in the buffer is expected to follow this format:
+ * This function gets the Physical address for the specified device type.
  *
- * (ref <HDMI Specification 1-4> Section <CEC 6.1>)
+ * @param[in] handle            - Returned from the HdmiCecOpen() function
+ * @param[out] physicalAddress  - Physical address acquired
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @see HdmiCecGetLogicalAddress()
+ *
+ * @todo: Need to return HDMI_CEC_IO_ERROR for HdmiCecOpen() failure
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ */
+void HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddress);
+
+
+/**
+ * @brief Sets CEC packet receive callback.
+ *
+ * This function sets the callback function to be invoked for each packet arrival@n
+ * The packet contained in the buffer will follow this format 
+ *     (ref <HDMI Specification 1-4> Section <CEC 6.1>) :
  * 
- * complete packet = header block + data block;
- * header block = destination logical address (4-bit) + source address (4-bit)
- * data   block = opcode block (8-bit) + oprand block (N-bytes)                 
+ * complete packet  = header block + data block@n
+ * header block     = destination logical address (4-bit) + source address (4-bit)@n
+ * data block       = opcode block (8-bit) + operand block (N-bytes)
  *
+ * @code
  * |------------------------------------------------
  * | header block  |          data blocks          |
  * |------------------------------------------------
@@ -216,82 +283,138 @@ int HdmiCecGetLogicalAddress(int handle, int devType,  int *logicalAddress);
  * |------------------------------------------------
  * | Dest  |  src  |  opcode block | operand block |
  * |------------------------------------------------
+ * @endcode
  *
- * when receiving, the returned buffer should not contain EOM and ACK bits.
+ * When receiving, the returned buffer should not contain EOM and ACK bits.@n
  * 
- * When transmitting, it is driver's responsibility to insert EOM bit and ACK bit 
- * for each header or data block 
+ * When transmitting, it is HAL's responsibility to insert EOM bit and ACK bit 
+ * for each header or data block.
  *
- * When HdmiCecSetRxCallback is called, it replaces the previous set cbfunc and data
- * values.  Setting a value of (cbfunc=null) turns off the callback.
+ * When HdmiCecSetRxCallback() is called, it replaces the previous set cbfunc and data
+ * values. Setting a value of (cbfunc=null) disables the callback.
  *
- * This function should block if callback invocation is in progress.
+ * This function will block if callback invocation is in progress.
  *
- * @param [in]     :  handle returned from the HdmiCecOpen(() function.
- * @param [in]     :  cbfunc to be invoked when a complete packet is received.
- * @param [in]     :  data, used when invoking callback function. 
+ * @param[in] handle                    - The handle returned from the HdmiCecOpen(() function. Non zero value
+ * @param[in] cbfunc                    - Function pointer to be invoked 
+ *                                          when a complete packet is received
+ * @param[in] data                      - Callback data
  *
- * @return Error Code:  If error code is returned, the set is failed.
+ * @return HDMI_CEC_IO_ERROR            - Status
+ * @retval HDMI_CEC_IO_SUCCESS          - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE    - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT - Parameter passed to this function is invalid
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @see HdmiCecTx(), HdmiCecTxAsync(), HdmiCecSetTxCallback()
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecSetRxCallback(int handle, HdmiCecRxCallback_t cbfunc, void *data);
 
 /**
- * @brief Sets CEC packet Transmit callback.  
+ * @brief Sets CEC packet transmit callback.
  *
- * This function sets a callback function to be invoked once the async tranmit 
- * result is available. This is only necessary if application choose to transmit
+ * This function sets a callback which will be invoked once the async transmit
+ * result is available. This is only necessary if the caller chooses to transmit
  * the packet asynchronously.
  *
- * This function should block if callback invocation is in progress.
+ * This function will block if callback invocation is in progress.
  *
- * @param [in]     :  handle returned from the HdmiCecOpen(() function.
- * @param [in]     :  cbfunc to be invoked when a complete packet is received.
- * @param [in]     :  data, used when invoking callback function. 
+ * @param[in] handle                    - The handle returned from the HdmiCecOpen() function. Non zero value.
+ * @param[in] cbfunc                    - Function pointer to be invoked 
+ *                                          when a complete packet is transmitted
+ * @param[in] data                      - Callback data
  *
- * @return Error Code:  If error code is returned, the set is failed.
+ * @return HDMI_CEC_IO_ERROR            - Status
+ * @retval HDMI_CEC_IO_SUCCESS          - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE    - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT - Parameter passed to this function is invalid
+ *
+ * @pre HdmiCecOpen() must be called before calling this API.
+ * @warning This API is NOT thread safe.
+ * @see HdmiCecTx(), HdmiCecTxAsync()
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecSetTxCallback(int handle, HdmiCecTxCallback_t cbfunc, void *data);
 
 /**
- * @brief Writes CEC packet onto bus.  
+ * @brief Synchronous transmit call.
  *
- * This function writes a complete CEC packet onto the CEC bus and wait for ACK.
- * application should check for result when return value of the function is 0;
+ * This function writes a complete CEC packet onto the bus and waits for ACK.
  *
- * The bytes in @param buf that is to be transmitted should follow the buffer
- * byte format required for receiving buffer. (See detailed description from 
- * HdmiCecSetRxCallback)
+ * The packet contained in the buffer will follow the format detailed in HdmiCecSetRxCallback_t().
+ * (ref <HDMI Specification 1-4> Section <CEC 6.1>)
  *
- * @param [in]     :  handle returned from the HdmiCecOpen(() function.
- * @param [in]     :  buf contains a complete CEC packet.
- * @param [in]     :  len number of bytes in the packet.
- * @param [out]    :  result of the send. Possbile results are SENT_AND_ACKD, 
- *                    SENT_BUT_NOT_ACKD (e.g. no follower at the destionation),
+ * @todo add  Non zero value to all comments for handle.
+ *
+ * @param[in] handle                              - The handle returned from the 
+ *                                                    HdmiCecOpen() function. Non zero value
+ * @param[in] buf                                 - The buffer contains a complete 
+ *                                                    CEC packet to send.
+ * @param[in] len                                 - Number of bytes in the packet.
+ * @param[out] result                             - send status buffer. Possible results are 
+ *                    SENT_AND_ACKD,
+ *                    SENT_BUT_NOT_ACKD (e.g. no follower at the destination),
  *                    SENT_FAILED (e.g. collision).
  *
- * @return Error Code:  If error code is returned, the transmit did not happen.
+ * @return HDMI_CEC_IO_ERROR                      - Status
+ * @retval HDMI_CEC_IO_SUCCESS                    - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE              - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT           - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR              - Underlying undefined platform error
+ * @retval HDMI_CEC_IO_SENT_AND_ACKD              - Cec message is send and acknowledged.
+ * @retval HDMI_CEC_IO_SENT_BUT_NOT_ACKD          - Message send but not acknowledged 
+ *                                                    by the receiver.
+ * @retval HDMI_CEC_IO_SENT_FAILED                - send message failed.
+ *
+ * @pre  HdmiCecOpen(), HdmiCecSetRxCallback() should be called before calling this API.
+ * @warning  This API is Not thread safe.
+ * @see HdmiCecTxAsync(), HdmiCecSetRxCallback()
+ * @todo: Need to check the why result argument is required.
+ * @todo: SKY will come back one if HDMI_CEC_IO_LOGICALADDRESS_UNAVAILABLE return type is required for this function.
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecTx(int handle, const unsigned char *buf, int len, int *result);
 
 /**
  * @brief Writes CEC packet onto bus asynchronously.
  *
- * This function writes a complete CEC packet onto the CEC bus but does not wait 
- * for ACK. The result will be reported via HdmiCecRxCallback_t if return value
- * of this function is 0.
+ * This function writes a complete CEC packet onto the bus but does not wait
+ * for ACK. The result will be reported via HdmiCecRxCallback_t()
  *
- * @param [in]     :  handle returned from the HdmiCecOpen(() function.
- * @param [in]     :  buf contains a complete CEC packet.
- * @param [in]     :  len number of bytes in the packet.
  *
- * @return Error Code:  If error code is returned, the transmit did not happen.
+ * @param[in] handle                              - The handle returned from the 
+ *                                                    HdmiCecOpen() function. Non zero value
+ * @param[in] buf                                 - The buffer contains a complete 
+ *                                                    CEC packet to send
+ * @param[in] len                                 - Number of bytes in the packet
+ *
+ * @return HDMI_CEC_IO_ERROR                      - Status
+ * @retval HDMI_CEC_IO_SUCCESS                    - Success
+ * @retval HDMI_CEC_IO_INVALID_STATE              - Module is not initialised
+ * @retval HDMI_CEC_IO_INVALID_ARGUMENT           - Parameter passed to this function is invalid
+ * @retval HDMI_CEC_IO_GENERAL_ERROR              - Underlying undefined platform error
+ *
+ * @pre  HdmiCecOpen(), HdmiCecSetRxCallback(), HdmiCecSetTxCallback()  should be called before calling this API.
+ * @warning  This API is Not thread safe.
+ * @see HdmiCecTx(), HdmiCecSetRxCallback()
+ *  @todo in all open/init scenarios. Change the HDMI_CEC_IO_INVALID_STATE 
+ *   to HDMI_CEC_IO_NOT_OPENED. Will do it in the next phase
+ * 
  */
 int HdmiCecTxAsync(int handle, const unsigned char *buf, int len);
 #ifdef __cplusplus
 }
 #endif
-#endif
+#endif // End of HDMI_CEC_DRIVER_H_
 
 
-/** @} */
-/** @} */
+/** @} */ // End of HDMI_CEC_HAL
+/** @} */ // End of HPK
