@@ -176,19 +176,18 @@ int HdmiCecRemoveLogicalAddress(int handle, int logicalAddresses)
 }
 
 //int HdmiCecGetLogicalAddress(int handle, int *logicalAddresses, int *num)
-int HdmiCecGetLogicalAddress(int handle, int devType,  int *logicalAddresses)
+int HdmiCecGetLogicalAddress(int handle,  int *logicalAddresses)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
 	int retErr = HDMI_CEC_IO_SUCCESS;
 
-	//printf("HdmiCecGetLogicalAddress from IARM driver DevType set  = %d \n", devType);
+	//printf("HdmiCecGetLogicalAddress from IARM driver\n");
 
 	IARM_Result_t ret = IARM_RESULT_SUCCESS;
 	IARM_Bus_CECMgr_GetLogicalAddress_Param_t data;
 
 	memset(&data, 0, sizeof(data));
-	data.devType = devType;
 
 	ret = IARM_Bus_Call(IARM_BUS_CECMGR_NAME,IARM_BUS_CECMGR_API_GetLogicalAddress,(void *)&data, sizeof(data));
 	if( IARM_RESULT_SUCCESS != ret)
