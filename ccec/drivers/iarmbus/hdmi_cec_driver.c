@@ -310,7 +310,7 @@ static void cecRecvEventHandler(const char *owner, IARM_EventId_t eventId, void 
 	IARM_Bus_CECMgr_EventData_t *cecEventData = (IARM_Bus_CECMgr_EventData_t*)data;
 
 	/* call the callback */
-	if (driverCtx->rxCB) {
+	if (driverCtx && driverCtx->rxCB) {
 		//printf("CEC IARM Driver GOT messages =============\r\n");
 
 		driverCtx->rxCB((int)driverCtx, driverCtx->rxCBdata, cecEventData->data, cecEventData->length);
