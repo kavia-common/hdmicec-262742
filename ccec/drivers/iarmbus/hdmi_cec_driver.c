@@ -65,7 +65,7 @@ pthread_mutex_t DriverMutex = PTHREAD_MUTEX_INITIALIZER;
 
 static void cecRecvEventHandler(const char *owner, IARM_EventId_t eventId, void *data, size_t len);
 
-int HdmiCecOpen(int *handle)
+HDMI_CEC_STATUS HdmiCecOpen(int *handle)
 {
 	DRIVER_LOCK();
 	int retErr = HDMI_CEC_IO_SUCCESS;
@@ -96,14 +96,14 @@ int HdmiCecOpen(int *handle)
 		retErr =  HDMI_CEC_IO_SUCCESS;
 	}
 	else {
-		retErr =  HDMI_CEC_IO_INVALID_STATE;
+		retErr =  HDMI_CEC_IO_GENERAL_ERROR;
 	}
 
 	DRIVER_UNLOCK();
 	return retErr;
 }
 
-int HdmiCecClose(int handle)
+HDMI_CEC_STATUS HdmiCecClose(int handle)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -135,7 +135,7 @@ int HdmiCecClose(int handle)
 		retErr =  HDMI_CEC_IO_SUCCESS;
 	}
 	else {
-		retErr =  HDMI_CEC_IO_INVALID_STATE;
+		retErr =  HDMI_CEC_IO_GENERAL_ERROR;
 	}
 
 	DRIVER_UNLOCK();
@@ -143,7 +143,7 @@ int HdmiCecClose(int handle)
 
 }
 
-int HdmiCecAddLogicalAddress(int handle, int logicalAddresses)
+HDMI_CEC_STATUS HdmiCecAddLogicalAddress(int handle, int logicalAddresses)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -161,7 +161,7 @@ int HdmiCecAddLogicalAddress(int handle, int logicalAddresses)
 	if( IARM_RESULT_SUCCESS != ret)
 	{
 		//printf("Iarm call failed retval = %d \n", ret);
-		retErr = HDMI_CEC_IO_INVALID_STATE;
+		retErr = HDMI_CEC_IO_GENERAL_ERROR;
 	}
 
 	DRIVER_UNLOCK();
@@ -169,14 +169,14 @@ int HdmiCecAddLogicalAddress(int handle, int logicalAddresses)
 	return retErr;
 }
 
-int HdmiCecRemoveLogicalAddress(int handle, int logicalAddresses)
+HDMI_CEC_STATUS HdmiCecRemoveLogicalAddress(int handle, int logicalAddresses)
 {
 	//@TODO: IARM Call.
     return HDMI_CEC_IO_SUCCESS;
 }
 
 //int HdmiCecGetLogicalAddress(int handle, int *logicalAddresses, int *num)
-int HdmiCecGetLogicalAddress(int handle,  int *logicalAddresses)
+HDMI_CEC_STATUS HdmiCecGetLogicalAddress(int handle,  int *logicalAddresses)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -193,7 +193,7 @@ int HdmiCecGetLogicalAddress(int handle,  int *logicalAddresses)
 	if( IARM_RESULT_SUCCESS != ret)
 	{
 		//printf("Iarm call failed retval = %d \n", ret);
-		retErr = HDMI_CEC_IO_INVALID_STATE;
+		retErr = HDMI_CEC_IO_GENERAL_ERROR;
 	}
         else
         {
@@ -207,7 +207,7 @@ int HdmiCecGetLogicalAddress(int handle,  int *logicalAddresses)
 	return retErr;
 }
 
-void HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddresses)
+HDMI_CEC_STATUS HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddresses)
 {
         DRIVER_LOCK();
         CECDriverAssert(handle == ((int)driverCtx));
@@ -224,7 +224,7 @@ void HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddresses)
         if( IARM_RESULT_SUCCESS != ret)
         {
                 //printf("Iarm call failed retval = %d \n", ret);
-                retErr = HDMI_CEC_IO_INVALID_STATE;
+                retErr = HDMI_CEC_IO_GENERAL_ERROR;
         }
         else
         {
@@ -235,10 +235,10 @@ void HdmiCecGetPhysicalAddress(int handle, unsigned int *physicalAddresses)
 
         DRIVER_UNLOCK();
 
-        return; 
+        return retErr; 
 }
 
-int HdmiCecSetRxCallback(int handle, HdmiCecRxCallback_t cbfunc, void *data)
+HDMI_CEC_STATUS HdmiCecSetRxCallback(int handle, HdmiCecRxCallback_t cbfunc, void *data)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -251,7 +251,7 @@ int HdmiCecSetRxCallback(int handle, HdmiCecRxCallback_t cbfunc, void *data)
     return HDMI_CEC_IO_SUCCESS;
 }
 
-int HdmiCecSetTxCallback(int handle, HdmiCecTxCallback_t cbfunc, void *data)
+HDMI_CEC_STATUS HdmiCecSetTxCallback(int handle, HdmiCecTxCallback_t cbfunc, void *data)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -264,7 +264,7 @@ int HdmiCecSetTxCallback(int handle, HdmiCecTxCallback_t cbfunc, void *data)
     return HDMI_CEC_IO_SUCCESS;
 }
 
-int HdmiCecTxAsync(int handle, const unsigned char *buf, int len)
+HDMI_CEC_STATUS HdmiCecTxAsync(int handle, const unsigned char *buf, int len)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -280,7 +280,7 @@ int HdmiCecTxAsync(int handle, const unsigned char *buf, int len)
 	return HDMI_CEC_IO_SUCCESS;
 }
 
-int HdmiCecTx(int handle, const unsigned char *buf, int len, int *result)
+HDMI_CEC_STATUS HdmiCecTx(int handle, const unsigned char *buf, int len, int *result)
 {
 	DRIVER_LOCK();
 	CECDriverAssert(handle == ((int)driverCtx));
@@ -295,7 +295,7 @@ int HdmiCecTx(int handle, const unsigned char *buf, int len, int *result)
 	{
 		//printf("Iarm call failed retval = %d \n", ret);
 		DRIVER_UNLOCK();
-		return HDMI_CEC_IO_INVALID_STATE; 
+		return HDMI_CEC_IO_GENERAL_ERROR; 
 	}
 	*result = dataToSend.retVal;
 
@@ -320,7 +320,7 @@ static void cecRecvEventHandler(const char *owner, IARM_EventId_t eventId, void 
 	}
 }
 
-int HdmiCecSetLogicalAddress(int handle, int *logicalAddresses, int num)
+HDMI_CEC_STATUS HdmiCecSetLogicalAddress(int handle, int *logicalAddresses, int num)
 {
     return 0;
 }
