@@ -42,7 +42,7 @@ typedef struct _Throw_e{
 class Exception : public std::exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Base Exception..";
 	}
@@ -52,7 +52,7 @@ private:
 class CECNoAckException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Ack not received..";
 	}
@@ -61,7 +61,7 @@ public:
 class OperationNotSupportedException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Operation Not Supported..";
 	}
@@ -71,7 +71,7 @@ public:
 class IOException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "IO Exception..";
 	}
@@ -81,7 +81,7 @@ public:
 class InvalidStateException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Invalid State Exception..";
 	}
@@ -90,7 +90,7 @@ public:
 class InvalidParamException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Invalid Param Exception..";
 	}
@@ -99,7 +99,7 @@ public:
 class AddressNotAvailableException : public Exception
 {
 public:
-	virtual const char* what() const throw()
+	virtual const char* what() const noexcept
 	{
 		return "Address Not Available Exception..";
 	}

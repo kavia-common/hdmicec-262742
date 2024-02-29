@@ -96,7 +96,7 @@ DriverImpl::~DriverImpl()
     }
 }
 
-void DriverImpl::open(void) throw(InvalidStateException, IOException)
+void DriverImpl::open(void) noexcept(false)
 {
     {AutoLock lock_(mutex);
 		if (status != CLOSED) {
@@ -118,7 +118,7 @@ void DriverImpl::open(void) throw(InvalidStateException, IOException)
     }
 }
 
-void  DriverImpl::close(void) throw(InvalidStateException, IOException)
+void  DriverImpl::close(void) noexcept(false)
 {
 
     {AutoLock lock_(mutex);
@@ -143,7 +143,7 @@ void  DriverImpl::close(void) throw(InvalidStateException, IOException)
     }
 }
 
-void  DriverImpl::read(CECFrame &frame)  throw(InvalidStateException, IOException)
+void  DriverImpl::read(CECFrame &frame)  noexcept(false)
 {
     {AutoLock lock_(mutex);
 		if (status != OPENED) {
@@ -184,7 +184,7 @@ void  DriverImpl::read(CECFrame &frame)  throw(InvalidStateException, IOExceptio
 /*
  * Only 1 write is allowed at a time. Queue the write request and wait for response.
  */
-void  DriverImpl::writeAsync(const CECFrame &frame)  throw(InvalidStateException, IOException, CECNoAckException)
+void  DriverImpl::writeAsync(const CECFrame &frame)  noexcept(false)
 {
 
 	const uint8_t *buf = NULL;
@@ -220,7 +220,7 @@ void  DriverImpl::writeAsync(const CECFrame &frame)  throw(InvalidStateException
 /*
  * Only 1 write is allowed at a time. Queue the write request and wait for response.
  */
-void  DriverImpl::write(const CECFrame &frame)  throw(InvalidStateException, IOException, CECNoAckException)
+void  DriverImpl::write(const CECFrame &frame)  noexcept(false)
 {
 
 	const uint8_t *buf = NULL;
@@ -352,7 +352,7 @@ bool DriverImpl::isValidLogicalAddress(const LogicalAddress & source) const
 }
 
 void DriverImpl::poll(const LogicalAddress &from, const LogicalAddress &to)
-     	 	 	 	  throw (InvalidStateException, IOException, CECNoAckException)
+     	 	 	 	  noexcept(false)
 {
 	uint8_t firstByte = (((from.toInt() & 0x0F) << 4) | (to.toInt() & 0x0F));
 	CCEC_LOG( LOG_DEBUG, "$$$$$$$$$$$$$$$$$$$$ POST POLL [%s] [%s]$$$$$$$$$$$$$$$$$$$$$\r\n", from.toString().c_str(), to.toString().c_str());

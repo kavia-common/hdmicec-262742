@@ -55,18 +55,18 @@ public:
 
 	Driver(void) {};
 
-	virtual void  open(void) throw(InvalidStateException, IOException) = 0;
-	virtual void  close(void) throw(InvalidStateException, IOException)= 0;
-	virtual void  read(CECFrame &frame)  throw(InvalidStateException, IOException) = 0;
-	virtual void  write(const CECFrame &frame) throw(InvalidStateException, IOException, CECNoAckException) = 0;
-	virtual void  writeAsync(const CECFrame &frame) throw(InvalidStateException, IOException, CECNoAckException) = 0;
+	virtual void  open(void) noexcept(false) = 0;
+	virtual void  close(void) noexcept(false) = 0;
+	virtual void  read(CECFrame &frame) noexcept(false) = 0; 
+	virtual void  write(const CECFrame &frame) noexcept(false) = 0;
+	virtual void  writeAsync(const CECFrame &frame) noexcept(false) = 0;
 	virtual void  removeLogicalAddress(const LogicalAddress &source)  = 0;
 	virtual bool  addLogicalAddress   (const LogicalAddress &source) = 0;
 //	virtual void  getLogicalAddress(int devType, int *logicalAddress) = 0;
 	virtual int  getLogicalAddress(int devType) = 0;
 	virtual void getPhysicalAddress(unsigned int *physicalAddress) = 0;
 	virtual bool isValidLogicalAddress(const LogicalAddress &source) const = 0;
-	virtual void poll(const LogicalAddress &from, const LogicalAddress &to) throw(InvalidStateException, IOException, CECNoAckException) = 0;
+	virtual void poll(const LogicalAddress &from, const LogicalAddress &to) noexcept(false) = 0;
 
 	virtual ~Driver(void) {};
 protected:
