@@ -360,7 +360,7 @@ class PhysicalAddress : public CECBytes
         str.insert(str.begin(), bytes, bytes + MAX_LEN);
     }
 
-	const uint8_t getByteValue( int index) const {
+	uint8_t getByteValue( int index) const {
 		uint8_t val = 0;
 
 		Assert(index < 4);
@@ -476,7 +476,7 @@ public:
 	}
 
 	bool validate(void) const {
-		return ((str[0] <= BROADCAST) && (str[0] >= TV));
+		return ((str[0] <= BROADCAST));
 	}
 
     int getType(void) const {
@@ -758,7 +758,7 @@ class ShortAudioDescriptor : public CECBytes
 	uint8_t getAtmosbit(void) const {
 
         bool atmosSupport = false;
-		if ((((str[0] >> 3) & 0xF) >= 9) && (((str[0] >> 3) & 0xF) <= 15))
+		if ((((str[0] >> 3) & 0xF) >= 9))
 		{
                       if((str[2] & 0x3) != 0)
                       {
@@ -832,24 +832,13 @@ class AudioStatus : public CECBytes
         };
 	AudioStatus(uint8_t status) : CECBytes((uint8_t)status) { };
 
-	bool validate(void) const {
-		return (((str[0] & 0x80) >> 7) <= AUDIO_MUTE_ON) ;
-	}
 	const std::string toString(void) const
 	{
 		static const char *names_[] = {
 			"Audio Mute Off",
 			"Audio Mute On",
 		};
-		if (validate())
-		{
-			return names_[((str[0] & 0x80) >> 7)];
-		}
-		else
-		{
-			CCEC_LOG(LOG_WARN,"Unknown Audio Mute Status:%x\n", str[0]);
-			return "Unknown";
-		}
+		return names_[((str[0] & 0x80) >> 7)];
 	}
 	int getAudioMuteStatus(void) const {
             return ((str[0] & 0x80) >> 7);
@@ -956,9 +945,6 @@ public:
                     }
                 }
             }
-            if((str[0] & 0x0)){
-                all_device_types_str.push_back("Device does not support Valid Device Type");
-            }
             return all_device_types_str;
     }
 
@@ -1054,11 +1040,8 @@ public:
                     else if((str[0] & 0x2) == 0x2){
                         rc_profile_str.push_back("RC Profile 1");
                     }
-                    else if((str[0] & 0x0) == 0x0){
-                        rc_profile_str.push_back("None of the Profiles");
-                    }
                     else{
-                        rc_profile_str.push_back("Reserved");
+                        rc_profile_str.push_back("None of the Profiles");
                     }
             }
 

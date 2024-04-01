@@ -80,7 +80,7 @@ public:
 		return source;
 	}
 	
-	const void setSource(LogicalAddress &from) {
+	void setSource(LogicalAddress &from) {
 		source = from;
 	}
 

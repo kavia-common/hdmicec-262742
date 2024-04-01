@@ -47,8 +47,8 @@ class CECFrame {
         void append(const CECFrame &frame);
         void getBuffer(const uint8_t **buf, size_t *len) const;
         const uint8_t * getBuffer(void) const;
-        const uint8_t at(size_t i) const;
-        const size_t length(void) const;
+        uint8_t at(size_t i) const;
+        size_t length(void) const;
         void hexDump(int level=6) const;
         uint8_t & operator[](size_t i);
 

@@ -84,7 +84,7 @@ const uint8_t * CECFrame::getBuffer(void) const {
 	return buf_;
 }
 
-const uint8_t CECFrame::at(size_t i) const {
+uint8_t CECFrame::at(size_t i) const {
 	if (i >= len_) {
         CCEC_LOG( LOG_DEBUG, "Frame i=%d, len=%d\r\n", i, len_);
         //int *p = NULL;
@@ -103,7 +103,7 @@ uint8_t & CECFrame::operator[] (size_t i) {
     return buf_[i];
 }
 
-const size_t CECFrame::length(void) const {
+size_t CECFrame::length(void) const {
 	return len_;
 }
 
