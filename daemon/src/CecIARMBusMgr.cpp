@@ -359,7 +359,14 @@ IARM_Result_t CECIARMMgr::stop(void)
         delete processor;
         processor = 0;
 
-        LibCCEC::getInstance().term();
+        try{
+            LibCCEC::getInstance().term();
+	    }
+	    catch(Exception &e)
+	    {
+            CCEC_LOG( LOG_EXP, "I-ARM CEC Mgr:: Caught Exception while calling LibCCEC::term()\r\n");
+
+        }
         started = false;
     }
 

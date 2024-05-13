@@ -307,6 +307,7 @@ HDMI_CEC_STATUS HdmiCecTx(int handle, const unsigned char *buf, int len, int *re
 
 static void cecRecvEventHandler(const char *owner, IARM_EventId_t eventId, void *data, size_t len)
 {
+    DRIVER_LOCK();
 	IARM_Bus_CECMgr_EventData_t *cecEventData = (IARM_Bus_CECMgr_EventData_t*)data;
 
 	/* call the callback */
@@ -318,6 +319,7 @@ static void cecRecvEventHandler(const char *owner, IARM_EventId_t eventId, void 
 	else {
 		//printf("CEC IARM Driver Dropping messages for lack of listeners\r\n");
 	}
+    DRIVER_UNLOCK();
 }
 
 HDMI_CEC_STATUS HdmiCecSetLogicalAddress(int handle, int *logicalAddresses, int num)
