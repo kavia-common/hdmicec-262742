@@ -298,7 +298,24 @@ IARM_Result_t CECIARMMgr::start(void)
     if  (started) return IARM_RESULT_INVALID_STATE;
 
     CCEC_LOG( LOG_INFO, "Inside CECIARMMgr::start\r\n");
-    LibCCEC::getInstance().init("CECIARMMgr");
+    try{
+		LibCCEC::getInstance().init("CECIARMMgr");
+	}
+	catch(InvalidStateException &e )
+	{
+		CCEC_LOG( LOG_EXP, "Invalid state Exception during LIBCEC INIT %s \r\n",e.what());
+		return IARM_RESULT_IPCCORE_FAIL;
+	}
+	catch(IOException &e)
+	{
+		CCEC_LOG( LOG_EXP, "Invalid state Exception during LIBCEC INIT %s \r\n",e.what());
+		return IARM_RESULT_IPCCORE_FAIL;
+	}
+        catch(...)
+        {
+            CCEC_LOG( LOG_EXP, "Exception during LIBCEC INIT \r\n");
+            return IARM_RESULT_IPCCORE_FAIL;
+        }
     processor = new MessageProcessor();
     frameListener = new CecIARMMgrFrameListener(processor);
     connection = new Connection(LogicalAddress::UNREGISTERED, false, "CECIARMMgr::Connection::");
