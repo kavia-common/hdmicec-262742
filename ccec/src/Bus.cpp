@@ -44,6 +44,7 @@
 #include "ccec/Util.hpp"
 
 #include "Bus.hpp"
+#include <telemetry_busmessage_sender.h>
 
 using CCEC_OSAL::AutoLock;
 using CCEC_OSAL::Thread;
@@ -338,7 +339,13 @@ void Bus::send(const CECFrame &frame, int timeout)
                 CCEC_LOG( LOG_DEBUG, "Bus::send write done\r\n");
             }
             catch (Exception &e){
-                if( frame.length() > 1) CCEC_LOG( LOG_EXP, "Bus::send exp caught [%s] \r\n", e.what());
+                if( frame.length() > 1)
+                {
+                        char buffer[128]={0};
+                        snprintf(buffer, 128, "Bus::send exp caught [%s] ", e.what());
+                        t2_event_s("HDMI_WARN_CEC_InvalidParamExcptn",buffer);
+                       CCEC_LOG( LOG_EXP, "Bus::send exp caught [%s] \r\n", e.what());
+                }
                 throw;
             }
         }
